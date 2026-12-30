@@ -14,9 +14,6 @@ on:
   # Make a release whenever we're told to by another workflow.
   workflow_call:
     secrets:
-      NUGET_API_KEY:
-        description: "API key for Nuget"
-        required: true
       GH_BASIC:
         description: "Personal access token (PAT) for GitHub"
         required: true
@@ -31,6 +28,9 @@ jobs:
   publish:
     name: 📦 Release
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     if: github.repository == 'chickensoft-games/AutoInject'
     steps:
       - name: 🧾 Checkout
@@ -159,17 +159,23 @@ jobs:
             "${{ steps.package-path.outputs.package }}" \
             "${{ steps.analyzer-package-path.outputs.package }}"
 
+      - name: 🔑 Log in to Nuget
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: joannabanana
+
       - name: 🛜 Publish to Nuget
         run: |
           dotnet nuget push "${{ steps.package-path.outputs.package }}" \
-            --api-key "${{ secrets.NUGET_API_KEY }}" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
             --source "https://api.nuget.org/v3/index.json" --skip-duplicate
 
       - name: 🛜 Publish to Nuget
         run: |
           dotnet nuget push "${{ steps.package-path.outputs.package }}" \
-            --api-key "${{ secrets.NUGET_API_KEY }}" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
             --source "https://api.nuget.org/v3/index.json" --skip-duplicate
           dotnet nuget push "${{ steps.analyzer-package-path.outputs.package }}" \
-            --api-key "${{ secrets.NUGET_API_KEY }}" \
+            --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" \
             --source "https://api.nuget.org/v3/index.json" --skip-duplicate

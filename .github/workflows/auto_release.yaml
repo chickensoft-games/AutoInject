@@ -70,10 +70,12 @@ jobs:
 
   trigger_release:
     uses: './.github/workflows/release.yaml'
+    permissions:
+      id-token: write
+      contents: read
     needs: auto_release
     if: needs.auto_release.outputs.should_release == 'true'
     secrets:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
       GH_BASIC: ${{ secrets.GH_BASIC }}
     with:
       bump: patch
